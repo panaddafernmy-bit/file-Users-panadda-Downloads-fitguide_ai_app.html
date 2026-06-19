@@ -1,0 +1,644 @@
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --orange: #FF6B00;
+    --orange-dim: #CC5500;
+    --orange-glow: rgba(255,107,0,0.15);
+    --dark-bg: #0A0A0B;
+    --dark-card: #111114;
+    --dark-card2: #16161A;
+    --dark-border: rgba(255,255,255,0.08);
+    --dark-border2: rgba(255,107,0,0.25);
+    --text-primary: #F0F0F0;
+    --text-secondary: #888899;
+    --text-muted: #555566;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+  #app { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; background: var(--dark-bg); color: var(--text-primary); min-height: 700px; border-radius: 20px; overflow: hidden; position: relative; }
+  .nav { display: flex; background: rgba(10,10,11,0.95); border-bottom: 1px solid var(--dark-border); padding: 0 8px; gap: 2px; flex-wrap: wrap; }
+  .nav-btn { padding: 12px 10px; font-size: 11px; font-weight: 500; color: var(--text-muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; white-space: nowrap; }
+  .nav-btn i { font-size: 18px; }
+  .nav-btn.active { color: var(--orange); border-bottom-color: var(--orange); }
+  .nav-btn:hover:not(.active) { color: var(--text-primary); }
+  .screen { display: none; padding: 20px; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .card { background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 16px; padding: 16px; }
+  .card-glass { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px; backdrop-filter: blur(12px); }
+  .orange-tag { background: var(--orange-glow); border: 1px solid var(--dark-border2); color: var(--orange); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+  .h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+  .h2 { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+  .h3 { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .muted { font-size: 13px; color: var(--text-secondary); }
+  .orange { color: var(--orange); }
+  .btn-orange { background: var(--orange); color: #fff; border: none; border-radius: 12px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-orange:hover { background: var(--orange-dim); transform: scale(0.98); }
+  .btn-outline { background: transparent; color: var(--orange); border: 1px solid var(--orange); border-radius: 12px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { background: var(--orange-glow); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .row { display: flex; align-items: center; }
+  .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; }
+  .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; } .mb16 { margin-bottom: 16px; } .mb20 { margin-bottom: 20px; }
+  .input-dark { background: var(--dark-card2); border: 1px solid var(--dark-border); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--text-primary); width: 100%; outline: none; }
+  .input-dark:focus { border-color: var(--orange); }
+  .input-dark::placeholder { color: var(--text-muted); }
+  .progress-bar { background: rgba(255,255,255,0.08); border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--orange), #FF9A00); height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .badge-green { background: rgba(52,199,89,0.15); color: #34C759; border: 1px solid rgba(52,199,89,0.25); }
+  .badge-orange { background: var(--orange-glow); color: var(--orange); border: 1px solid var(--dark-border2); }
+  .badge-blue { background: rgba(10,132,255,0.15); color: #0A84FF; border: 1px solid rgba(10,132,255,0.25); }
+  .stat-card { background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 14px; padding: 14px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--orange); }
+  .stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .muscle-btn { background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; text-align: center; }
+  .muscle-btn.active, .muscle-btn:hover { background: var(--orange-glow); border-color: var(--orange); color: var(--orange); }
+  .chat-bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; max-width: 82%; margin-bottom: 8px; }
+  .chat-user { background: var(--orange); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+  .chat-ai { background: var(--dark-card2); color: var(--text-primary); border: 1px solid var(--dark-border); border-bottom-left-radius: 4px; }
+  .chat-label { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+  .workout-row { background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .day-chip { background: var(--dark-card2); border: 1px solid var(--dark-border); border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600; text-align: center; min-width: 38px; }
+  .day-chip.today { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .food-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--dark-border); }
+  .macro-bar { height: 8px; border-radius: 99px; margin-top: 4px; }
+  select.input-dark { -webkit-appearance: none; }
+  .achievement { background: var(--dark-card2); border: 1px solid var(--dark-border); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .ach-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .upload-zone { border: 2px dashed var(--dark-border2); border-radius: 16px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--orange-glow); }
+  .upload-zone:hover { border-color: var(--orange); background: rgba(255,107,0,0.1); }
+  .divider { border: none; border-top: 1px solid var(--dark-border); margin: 16px 0; }
+  .scroll-x { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .scroll-x::-webkit-scrollbar { height: 3px; }
+  .scroll-x::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 99px; }
+  .machine-card { background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 14px; overflow: hidden; min-width: 130px; flex-shrink: 0; cursor: pointer; transition: all 0.2s; }
+  .machine-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+  .machine-img { height: 75px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .machine-info { padding: 8px 10px; }
+  .chart-bar-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .chart-bar-fill { height: 22px; border-radius: 6px; background: linear-gradient(90deg, var(--orange), #FF9A00); display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: #fff; transition: width 0.7s ease; }
+  .profile-avatar { width: 72px; height: 72px; background: linear-gradient(135deg, var(--orange), #FF9A00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--dark-border); }
+  .toggle { width: 44px; height: 24px; background: var(--orange); border-radius: 99px; position: relative; cursor: pointer; flex-shrink: 0; }
+  .toggle-thumb { width: 20px; height: 20px; background: #fff; border-radius: 50%; position: absolute; top: 2px; right: 2px; }
+  .toggle.off { background: var(--dark-card2); }
+  .toggle.off .toggle-thumb { right: auto; left: 2px; }
+  #ai-messages { height: 260px; overflow-y: auto; padding: 4px 0; }
+  #ai-messages::-webkit-scrollbar { width: 3px; }
+  #ai-messages::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 99px; }
+</style>
+
+<div id="app">
+  <div style="background: linear-gradient(135deg, #0A0A0B 0%, #14090A 100%); padding: 20px 20px 12px;">
+    <div class="row gap12 mb16">
+      <div style="width:40px;height:40px;background:var(--orange);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">🏋️</div>
+      <div>
+        <div style="font-size:13px;color:var(--text-secondary);">Welcome back,</div>
+        <div class="h2">Alex Johnson 👋</div>
+      </div>
+      <div style="margin-left:auto;width:40px;height:40px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="switchTab('profile')">
+        <i class="ti ti-bell" style="font-size:18px;color:var(--text-secondary);"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav" id="main-nav">
+    <button class="nav-btn active" onclick="switchTab('home')" data-tab="home"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn" onclick="switchTab('scanner')" data-tab="scanner"><i class="ti ti-scan"></i>Scanner</button>
+    <button class="nav-btn" onclick="switchTab('muscle')" data-tab="muscle"><i class="ti ti-body-scan"></i>Muscles</button>
+    <button class="nav-btn" onclick="switchTab('planner')" data-tab="planner"><i class="ti ti-calendar"></i>Plan</button>
+    <button class="nav-btn" onclick="switchTab('coach')" data-tab="coach"><i class="ti ti-robot"></i>AI Coach</button>
+    <button class="nav-btn" onclick="switchTab('progress')" data-tab="progress"><i class="ti ti-chart-line"></i>Progress</button>
+    <button class="nav-btn" onclick="switchTab('nutrition')" data-tab="nutrition"><i class="ti ti-salad"></i>Nutrition</button>
+    <button class="nav-btn" onclick="switchTab('profile')" data-tab="profile"><i class="ti ti-user"></i>Profile</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="row gap8 mb16">
+      <input class="input-dark" style="flex:1" placeholder="Search equipment, exercises, muscles..." />
+      <button class="btn-orange" style="padding:10px 14px;border-radius:12px;"><i class="ti ti-search"></i></button>
+    </div>
+    <div class="grid3 mb16">
+      <div class="stat-card"><div class="stat-num">487</div><div class="stat-label">Calories</div></div>
+      <div class="stat-card"><div class="stat-num">52<span style="font-size:16px">m</span></div><div class="stat-label">Duration</div></div>
+      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Exercises</div></div>
+    </div>
+    <div class="card mb16" style="background:linear-gradient(135deg,rgba(255,107,0,0.12),rgba(255,107,0,0.04));border-color:var(--dark-border2)">
+      <div class="row gap12 mb8">
+        <i class="ti ti-flame" style="font-size:22px;color:var(--orange);"></i>
+        <div class="h3">Today's Goal Progress</div>
+        <span class="badge badge-orange" style="margin-left:auto">68%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+      <div class="muted" style="margin-top:6px">487 / 720 kcal burned · 4 days streak 🔥</div>
+    </div>
+    <div class="h2 mb12">Recommended Machines</div>
+    <div class="scroll-x mb16">
+      <div class="machine-card" onclick="showEquipDetail('lat')">
+        <div class="machine-img" style="background:linear-gradient(135deg,#1a0f00,#2a1500)">🏋️</div>
+        <div class="machine-info"><div class="h3" style="font-size:12px">Lat Pulldown</div><div class="muted" style="font-size:11px">Upper Back</div></div>
+      </div>
+      <div class="machine-card" onclick="showEquipDetail('treadmill')">
+        <div class="machine-img" style="background:linear-gradient(135deg,#001a1a,#002525)">🏃</div>
+        <div class="machine-info"><div class="h3" style="font-size:12px">Treadmill</div><div class="muted" style="font-size:11px">Cardio</div></div>
+      </div>
+      <div class="machine-card" onclick="showEquipDetail('bench')">
+        <div class="machine-img" style="background:linear-gradient(135deg,#0f0017,#1a0025)">💪</div>
+        <div class="machine-info"><div class="h3" style="font-size:12px">Bench Press</div><div class="muted" style="font-size:11px">Chest · Triceps</div></div>
+      </div>
+      <div class="machine-card">
+        <div class="machine-img" style="background:linear-gradient(135deg,#001a0a,#002510)">🚴</div>
+        <div class="machine-info"><div class="h3" style="font-size:12px">Spin Bike</div><div class="muted" style="font-size:11px">Cardio</div></div>
+      </div>
+      <div class="machine-card">
+        <div class="machine-img" style="background:linear-gradient(135deg,#1a1a00,#252500)">⚡</div>
+        <div class="machine-info"><div class="h3" style="font-size:12px">Cable Row</div><div class="muted" style="font-size:11px">Back</div></div>
+      </div>
+    </div>
+    <div class="h2 mb12">Workout Categories</div>
+    <div class="grid2 mb16">
+      <div class="card" style="cursor:pointer;border-color:rgba(255,107,0,0.3)" onclick="switchTab('planner')">
+        <div style="font-size:24px mb4">🏋️</div>
+        <div class="h3">Strength</div>
+        <div class="muted">Build muscle & power</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="switchTab('planner')">
+        <div style="font-size:24px mb4">❤️</div>
+        <div class="h3">Cardio</div>
+        <div class="muted">Burn fat & endurance</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="switchTab('planner')">
+        <div style="font-size:24px mb4">🧘</div>
+        <div class="h3">Flexibility</div>
+        <div class="muted">Stretch & mobility</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="switchTab('planner')">
+        <div style="font-size:24px mb4">⚡</div>
+        <div class="h3">Full Body</div>
+        <div class="muted">Total body workout</div>
+      </div>
+    </div>
+    <div class="row gap8">
+      <button class="btn-orange" style="flex:1" onclick="switchTab('scanner')"><i class="ti ti-scan"></i> Scan Equipment</button>
+      <button class="btn-outline" style="flex:1" onclick="switchTab('muscle')"><i class="ti ti-body-scan"></i> Muscle Guide</button>
+    </div>
+  </div>
+
+  <!-- EQUIPMENT DETAIL (hidden overlay) -->
+  <div id="equip-detail" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:var(--dark-bg);overflow-y:auto;z-index:50;padding:20px;">
+    <div class="row gap12 mb16">
+      <button onclick="closeEquipDetail()" style="background:var(--dark-card);border:1px solid var(--dark-border);border-radius:10px;padding:8px 12px;color:var(--text-primary);cursor:pointer;font-size:13px;"><i class="ti ti-arrow-left"></i></button>
+      <div class="h2" id="equip-title">Lat Pulldown</div>
+    </div>
+    <div style="background:linear-gradient(135deg,#1a0f00,#2a1500);border-radius:20px;height:160px;display:flex;align-items:center;justify-content:center;font-size:72px;margin-bottom:16px;" id="equip-emoji">🏋️</div>
+    <div class="row gap8 mb16">
+      <span class="orange-tag" id="equip-muscle">Upper Back</span>
+      <span class="badge badge-green" id="equip-diff">Beginner · 2/5</span>
+    </div>
+    <div class="card mb12">
+      <div class="h3 mb8">Target Muscles</div>
+      <div class="row gap8 flex-wrap" id="equip-muscles"></div>
+    </div>
+    <div class="card mb12">
+      <div class="h3 mb8">How To Use</div>
+      <div id="equip-steps" style="font-size:13px;color:var(--text-secondary);line-height:1.8;"></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,200,0,0.2);background:rgba(255,200,0,0.05)">
+      <div class="h3 mb8"><i class="ti ti-alert-triangle" style="color:#FFD60A"></i> Safety Tips</div>
+      <div id="equip-safety" style="font-size:13px;color:var(--text-secondary);line-height:1.8;"></div>
+    </div>
+  </div>
+
+  <!-- SCANNER -->
+  <div class="screen" id="screen-scanner">
+    <div class="h2 mb8">AI Equipment Scanner</div>
+    <div class="muted mb16">Upload a photo of gym equipment for instant AI identification</div>
+    <div class="upload-zone mb16" onclick="simulateScan()">
+      <i class="ti ti-camera" style="font-size:48px;color:var(--orange);display:block;margin-bottom:12px;"></i>
+      <div class="h3 mb4">Tap to scan equipment</div>
+      <div class="muted">Upload photo or use camera</div>
+    </div>
+    <div id="scan-result" style="display:none">
+      <div class="card mb12" style="border-color:var(--dark-border2)">
+        <div class="row gap12 mb8">
+          <span style="font-size:32px">🏋️</span>
+          <div>
+            <div class="h2">Cable Fly Machine</div>
+            <span class="badge badge-green">Identified with 94% confidence</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="grid2" style="gap:8px">
+          <div><div class="muted" style="font-size:11px">TARGET MUSCLES</div><div class="h3">Chest · Shoulders</div></div>
+          <div><div class="muted" style="font-size:11px">DIFFICULTY</div><div class="h3">⭐⭐⭐</div></div>
+        </div>
+      </div>
+      <div class="card mb12">
+        <div class="h3 mb8">Step-by-Step Instructions</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.9">
+          1. Adjust pulleys to shoulder height on both sides<br>
+          2. Grab handles, step forward with one foot for balance<br>
+          3. With slight elbow bend, bring hands together in a hugging motion<br>
+          4. Squeeze chest at peak contraction for 1 second<br>
+          5. Slowly return to start position with control
+        </div>
+      </div>
+      <div class="card mb12" style="border-color:rgba(255,59,48,0.2);background:rgba(255,59,48,0.05)">
+        <div class="h3 mb8"><i class="ti ti-alert-circle" style="color:#FF3B30"></i> Common Mistakes</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.9">
+          • Locking elbows completely — keep slight bend<br>
+          • Leaning too far forward — maintain upright posture<br>
+          • Using too much weight — control the movement
+        </div>
+      </div>
+      <button class="btn-orange" style="width:100%" onclick="showEquipDetail('lat')">View Full Equipment Details</button>
+    </div>
+    <div id="scan-loading" style="display:none;text-align:center;padding:40px">
+      <div style="font-size:48px;margin-bottom:16px">🔍</div>
+      <div class="h3 mb8">AI is analyzing your equipment...</div>
+      <div class="muted">Identifying machine, muscles & instructions</div>
+    </div>
+  </div>
+
+  <!-- MUSCLE GUIDE -->
+  <div class="screen" id="screen-muscle">
+    <div class="h2 mb8">Interactive Muscle Guide</div>
+    <div class="muted mb16">Select a muscle group to explore anatomy & exercises</div>
+    <div style="background:var(--dark-card);border:1px solid var(--dark-border);border-radius:20px;padding:20px;margin-bottom:16px;text-align:center">
+      <svg viewBox="0 0 160 300" width="140" height="220" style="display:block;margin:0 auto">
+        <ellipse cx="80" cy="30" rx="22" ry="25" fill="#222" stroke="#444" stroke-width="1"/>
+        <rect x="55" y="54" width="50" height="70" rx="8" fill="#222" stroke="#444" stroke-width="1" id="svg-chest"/>
+        <rect x="55" y="54" width="50" height="35" rx="6" fill="#333" stroke="#555" stroke-width="1" id="svg-upper-chest"/>
+        <rect x="40" y="56" width="15" height="60" rx="6" fill="#1a1a1a" stroke="#333" id="svg-lshoulder"/>
+        <rect x="105" y="56" width="15" height="60" rx="6" fill="#1a1a1a" stroke="#333" id="svg-rshoulder"/>
+        <rect x="25" y="60" width="14" height="55" rx="6" fill="#1a1a1a" stroke="#333" id="svg-larm"/>
+        <rect x="121" y="60" width="14" height="55" rx="6" fill="#1a1a1a" stroke="#333" id="svg-rarm"/>
+        <rect x="58" y="90" width="20" height="35" rx="5" fill="#1a1a1a" stroke="#333" id="svg-labs"/>
+        <rect x="82" y="90" width="20" height="35" rx="5" fill="#1a1a1a" stroke="#333" id="svg-rabs"/>
+        <rect x="56" y="122" width="22" height="40" rx="5" fill="#222" stroke="#444" id="svg-lquad"/>
+        <rect x="82" y="122" width="22" height="40" rx="5" fill="#222" stroke="#444" id="svg-rquad"/>
+        <rect x="58" y="162" width="18" height="38" rx="4" fill="#1a1a1a" stroke="#333" id="svg-lcalf"/>
+        <rect x="84" y="162" width="18" height="38" rx="4" fill="#1a1a1a" stroke="#333" id="svg-rcalf"/>
+        <text x="80" y="215" fill="#555" font-size="9" text-anchor="middle">Tap muscle group below</text>
+      </svg>
+    </div>
+    <div class="grid3 mb16" id="muscle-buttons">
+      <div class="muscle-btn active" onclick="selectMuscle('chest')">Chest</div>
+      <div class="muscle-btn" onclick="selectMuscle('back')">Back</div>
+      <div class="muscle-btn" onclick="selectMuscle('shoulders')">Shoulders</div>
+      <div class="muscle-btn" onclick="selectMuscle('biceps')">Biceps</div>
+      <div class="muscle-btn" onclick="selectMuscle('triceps')">Triceps</div>
+      <div class="muscle-btn" onclick="selectMuscle('abs')">Abs</div>
+      <div class="muscle-btn" onclick="selectMuscle('glutes')">Glutes</div>
+      <div class="muscle-btn" onclick="selectMuscle('quads')">Quads</div>
+      <div class="muscle-btn" onclick="selectMuscle('hamstrings')">Hamstrings</div>
+    </div>
+    <div class="card" id="muscle-info">
+      <div class="row gap8 mb8">
+        <span style="font-size:28px">💪</span>
+        <div><div class="h2" id="m-name">Chest (Pectorals)</div><span class="badge badge-orange" id="m-tag">Primary Push Muscle</span></div>
+      </div>
+      <hr class="divider">
+      <div class="muted mb12" id="m-function">The pectoralis major and minor control horizontal adduction and flexion of the arm. Key for pushing movements.</div>
+      <div class="h3 mb8">Top Exercises</div>
+      <div id="m-exercises" style="font-size:13px;color:var(--text-secondary);line-height:1.9">
+        • Bench Press (flat, incline, decline)<br>• Cable Fly / Pec Deck<br>• Push-Up variations<br>• Dips (chest-focused)
+      </div>
+      <div class="h3" style="margin-top:12px;margin-bottom:8px">Recovery</div>
+      <div class="muted" id="m-recovery">48–72 hours of rest between heavy chest sessions. Foam roll pecs and stretch doorway for optimal recovery.</div>
+    </div>
+  </div>
+
+  <!-- WORKOUT PLANNER -->
+  <div class="screen" id="screen-planner">
+    <div class="h2 mb4">AI Workout Planner</div>
+    <div class="muted mb16">Personalized program based on your profile</div>
+    <div class="card mb16" style="background:linear-gradient(135deg,rgba(255,107,0,0.1),rgba(255,107,0,0.03));border-color:var(--dark-border2)">
+      <div class="h3 mb12">Your Fitness Profile</div>
+      <div class="grid2" style="gap:10px;margin-bottom:12px">
+        <div><label class="muted" style="font-size:11px;display:block;margin-bottom:4px">FITNESS GOAL</label>
+          <select class="input-dark" style="font-size:13px"><option>Muscle Gain</option><option>Weight Loss</option><option>Strength</option><option>Endurance</option></select></div>
+        <div><label class="muted" style="font-size:11px;display:block;margin-bottom:4px">LEVEL</label>
+          <select class="input-dark" style="font-size:13px"><option>Intermediate</option><option>Beginner</option><option>Advanced</option></select></div>
+        <div><label class="muted" style="font-size:11px;display:block;margin-bottom:4px">DAYS/WEEK</label>
+          <select class="input-dark" style="font-size:13px"><option>4 days</option><option>3 days</option><option>5 days</option></select></div>
+        <div><label class="muted" style="font-size:11px;display:block;margin-bottom:4px">SESSION LENGTH</label>
+          <select class="input-dark" style="font-size:13px"><option>45 mins</option><option>30 mins</option><option>60 mins</option></select></div>
+      </div>
+      <button class="btn-orange" style="width:100%" onclick="generatePlan()"><i class="ti ti-sparkles"></i> Generate AI Plan</button>
+    </div>
+    <div id="plan-output">
+      <div class="h3 mb12">This Week's Schedule</div>
+      <div class="scroll-x mb16">
+        <div class="day-chip today">MON<br><span style="font-size:9px">💪</span></div>
+        <div class="day-chip">TUE<br><span style="font-size:9px">❤️</span></div>
+        <div class="day-chip">WED<br><span style="font-size:9px">🛌</span></div>
+        <div class="day-chip">THU<br><span style="font-size:9px">🏋️</span></div>
+        <div class="day-chip">FRI<br><span style="font-size:9px">💪</span></div>
+        <div class="day-chip">SAT<br><span style="font-size:9px">🛌</span></div>
+        <div class="day-chip">SUN<br><span style="font-size:9px">🧘</span></div>
+      </div>
+      <div class="h3 mb8">Today — Chest & Triceps</div>
+      <div class="workout-row">
+        <div class="row gap10">
+          <span style="font-size:20px">🏋️</span>
+          <div><div class="h3">Bench Press</div><div class="muted" style="font-size:11px">Chest · Triceps</div></div>
+        </div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">4 × 10</div><div class="muted" style="font-size:11px">60s rest</div></div>
+      </div>
+      <div class="workout-row">
+        <div class="row gap10">
+          <span style="font-size:20px">🔗</span>
+          <div><div class="h3">Cable Fly</div><div class="muted" style="font-size:11px">Chest (isolation)</div></div>
+        </div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">3 × 12</div><div class="muted" style="font-size:11px">45s rest</div></div>
+      </div>
+      <div class="workout-row">
+        <div class="row gap10">
+          <span style="font-size:20px">⬇️</span>
+          <div><div class="h3">Tricep Pushdown</div><div class="muted" style="font-size:11px">Triceps</div></div>
+        </div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">3 × 15</div><div class="muted" style="font-size:11px">30s rest</div></div>
+      </div>
+      <div class="workout-row">
+        <div class="row gap10">
+          <span style="font-size:20px">🤸</span>
+          <div><div class="h3">Incline Dumbbell Press</div><div class="muted" style="font-size:11px">Upper Chest</div></div>
+        </div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">3 × 10</div><div class="muted" style="font-size:11px">60s rest</div></div>
+      </div>
+      <button class="btn-orange" style="width:100%;margin-top:8px"><i class="ti ti-player-play"></i> Start Workout</button>
+    </div>
+  </div>
+
+  <!-- AI COACH -->
+  <div class="screen" id="screen-coach">
+    <div class="row gap10 mb16">
+      <div style="width:42px;height:42px;background:linear-gradient(135deg,var(--orange),#FF9A00);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🤖</div>
+      <div><div class="h2">FIT GUIDE AI Coach</div><div class="muted">Ask me anything about fitness & nutrition</div></div>
+      <span class="badge badge-green" style="margin-left:auto;align-self:flex-start">Online</span>
+    </div>
+    <div id="ai-messages">
+      <div><div class="chat-label">AI Coach</div>
+        <div class="chat-bubble chat-ai">Hey Alex! 💪 I'm your personal AI fitness coach. Ask me about workouts, nutrition, form tips, or creating a custom training plan. What's on your mind today?</div></div>
+      <div style="text-align:right;margin-bottom:8px"><div class="chat-label" style="text-align:right">You</div>
+        <div class="chat-bubble chat-user" style="display:inline-block">How should I train to build chest faster?</div></div>
+      <div><div class="chat-label">AI Coach</div>
+        <div class="chat-bubble chat-ai">Great question! For faster chest growth, focus on: <br><br>🏋️ <strong>Progressive Overload</strong> — add weight or reps each week<br>📐 <strong>Angle Variety</strong> — flat, incline AND decline work<br>🔗 <strong>Mind-Muscle Connection</strong> — squeeze at peak contraction<br>😴 <strong>Recovery</strong> — 48–72h rest between chest sessions<br><br>Train chest 2× per week with 10–16 total sets. Want a specific routine?</div></div>
+    </div>
+    <div class="row gap8" style="margin-top:12px">
+      <input class="input-dark" id="chat-input" placeholder="Ask about fitness, nutrition, form..." style="flex:1" onkeydown="if(event.key==='Enter')sendAIMessage()" />
+      <button class="btn-orange" style="padding:10px 14px;border-radius:12px;" onclick="sendAIMessage()"><i class="ti ti-send"></i></button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="muted" style="font-size:11px;margin-bottom:6px">QUICK QUESTIONS</div>
+      <div class="scroll-x">
+        <button class="btn-outline" style="white-space:nowrap;font-size:11px;padding:6px 10px" onclick="quickAsk('Best exercises for weight loss?')">Weight loss tips</button>
+        <button class="btn-outline" style="white-space:nowrap;font-size:11px;padding:6px 10px" onclick="quickAsk('How much protein should I eat?')">Protein intake</button>
+        <button class="btn-outline" style="white-space:nowrap;font-size:11px;padding:6px 10px" onclick="quickAsk('Fix my squat form')">Squat form</button>
+        <button class="btn-outline" style="white-space:nowrap;font-size:11px;padding:6px 10px" onclick="quickAsk('Best pre-workout meal?')">Pre-workout meal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="screen" id="screen-progress">
+    <div class="h2 mb16">Progress Tracking</div>
+    <div class="grid2 mb16">
+      <div class="stat-card"><div class="stat-num">78.4<span style="font-size:14px">kg</span></div><div class="stat-label">Current Weight</div></div>
+      <div class="stat-card"><div class="stat-num">22.8</div><div class="stat-label">BMI · Healthy</div></div>
+      <div class="stat-card"><div class="stat-num">17.2<span style="font-size:14px">%</span></div><div class="stat-label">Body Fat</div></div>
+      <div class="stat-card"><div class="stat-num">12 🔥</div><div class="stat-label">Day Streak</div></div>
+    </div>
+    <div class="card mb16">
+      <div class="h3 mb12">Weight Progress (Last 7 Weeks)</div>
+      <div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W1</span><div class="chart-bar-fill" style="width:90%">83.1kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W2</span><div class="chart-bar-fill" style="width:87%">82.0kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W3</span><div class="chart-bar-fill" style="width:84%">81.2kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W4</span><div class="chart-bar-fill" style="width:82%">80.5kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W5</span><div class="chart-bar-fill" style="width:80%">79.8kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W6</span><div class="chart-bar-fill" style="width:79%">79.1kg</div></div>
+        <div class="chart-bar-h"><span class="muted" style="font-size:11px;width:30px">W7</span><div class="chart-bar-fill" style="width:77%">78.4kg</div></div>
+      </div>
+    </div>
+    <div class="h3 mb12">Achievements</div>
+    <div class="achievement mb8">
+      <div class="ach-icon" style="background:rgba(255,214,0,0.15)">🏆</div>
+      <div><div class="h3">First Month Complete</div><div class="muted" style="font-size:12px">30 days of consistent training</div></div>
+      <span class="badge badge-green" style="margin-left:auto">Earned</span>
+    </div>
+    <div class="achievement mb8">
+      <div class="ach-icon" style="background:var(--orange-glow)">🔥</div>
+      <div><div class="h3">10-Day Streak</div><div class="muted" style="font-size:12px">Train 10 consecutive days</div></div>
+      <span class="badge badge-green" style="margin-left:auto">Earned</span>
+    </div>
+    <div class="achievement mb8">
+      <div class="ach-icon" style="background:rgba(10,132,255,0.1)">💪</div>
+      <div><div class="h3">Strength Beast</div><div class="muted" style="font-size:12px">100kg bench press</div></div>
+      <span class="badge badge-blue" style="margin-left:auto">68%</span>
+    </div>
+    <div class="achievement">
+      <div class="ach-icon" style="background:rgba(52,199,89,0.1)">⚖️</div>
+      <div><div class="h3">5kg Down</div><div class="muted" style="font-size:12px">Lose 5kg from starting weight</div></div>
+      <span class="badge badge-green" style="margin-left:auto">Earned</span>
+    </div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="screen" id="screen-nutrition">
+    <div class="h2 mb4">Nutrition Assistant</div>
+    <div class="muted mb16">AI-powered meal planning & macro tracking</div>
+    <div class="card mb16" style="background:linear-gradient(135deg,rgba(52,199,89,0.08),transparent);border-color:rgba(52,199,89,0.2)">
+      <div class="row gap8 mb12">
+        <span style="font-size:20px">🎯</span>
+        <div class="h3">Daily Calorie Target</div>
+        <span style="margin-left:auto;font-size:22px;font-weight:700;color:var(--orange)">2,340</span>
+      </div>
+      <div class="row gap8" style="margin-bottom:6px"><span class="muted" style="font-size:12px">Consumed</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:62%;background:linear-gradient(90deg,#34C759,#30D158)"></div></div><span class="muted" style="font-size:12px">1,451 kcal</span></div>
+      <div class="row gap8"><span class="muted" style="font-size:12px">Burned</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:68%;background:linear-gradient(90deg,var(--orange),#FF9A00)"></div></div><span class="muted" style="font-size:12px">487 kcal</span></div>
+    </div>
+    <div class="grid3 mb16" style="gap:8px">
+      <div class="stat-card"><div class="stat-num" style="font-size:20px">185g</div><div class="stat-label">Protein</div><div class="macro-bar" style="background:rgba(10,132,255,0.15)"><div style="height:100%;width:72%;background:#0A84FF;border-radius:99px"></div></div></div>
+      <div class="stat-card"><div class="stat-num" style="font-size:20px">240g</div><div class="stat-label">Carbs</div><div class="macro-bar" style="background:rgba(255,214,0,0.15)"><div style="height:100%;width:55%;background:#FFD60A;border-radius:99px"></div></div></div>
+      <div class="stat-card"><div class="stat-num" style="font-size:20px">65g</div><div class="stat-label">Fats</div><div class="macro-bar" style="background:rgba(255,107,0,0.15)"><div style="height:100%;width:48%;background:var(--orange);border-radius:99px"></div></div></div>
+    </div>
+    <div class="h3 mb12">Today's Meal Plan</div>
+    <div class="card">
+      <div class="food-row">
+        <div><div class="h3">🌅 Breakfast</div><div class="muted" style="font-size:12px">Oatmeal + 3 eggs + banana</div></div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">520 kcal</div><div class="muted" style="font-size:11px">P: 32g · C: 68g</div></div>
+      </div>
+      <div class="food-row">
+        <div><div class="h3">🍎 Snack</div><div class="muted" style="font-size:12px">Greek yogurt + mixed berries</div></div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">180 kcal</div><div class="muted" style="font-size:11px">P: 18g · C: 22g</div></div>
+      </div>
+      <div class="food-row">
+        <div><div class="h3">🌞 Lunch</div><div class="muted" style="font-size:12px">Chicken rice bowl + veggies</div></div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">620 kcal</div><div class="muted" style="font-size:11px">P: 52g · C: 74g</div></div>
+      </div>
+      <div class="food-row">
+        <div><div class="h3">🌙 Dinner</div><div class="muted" style="font-size:12px">Salmon + sweet potato + salad</div></div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">580 kcal</div><div class="muted" style="font-size:11px">P: 42g · C: 48g</div></div>
+      </div>
+      <div class="food-row" style="border-bottom:none">
+        <div><div class="h3">💪 Post-Workout</div><div class="muted" style="font-size:12px">Whey protein shake + milk</div></div>
+        <div style="text-align:right"><div class="h3" style="color:var(--orange)">320 kcal</div><div class="muted" style="font-size:11px">P: 38g · C: 28g</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="screen" id="screen-profile">
+    <div style="text-align:center;padding:24px 0 20px">
+      <div class="profile-avatar" style="margin:0 auto 12px">AJ</div>
+      <div class="h1">Alex Johnson</div>
+      <div class="muted">alex@fitguide.app</div>
+      <div class="row gap8" style="justify-content:center;margin-top:10px">
+        <span class="orange-tag">Intermediate</span>
+        <span class="badge badge-green">Pro Member</span>
+      </div>
+    </div>
+    <div class="grid3 mb20" style="gap:8px">
+      <div class="stat-card"><div class="stat-num" style="font-size:18px">28</div><div class="stat-label">Age</div></div>
+      <div class="stat-card"><div class="stat-num" style="font-size:18px">178cm</div><div class="stat-label">Height</div></div>
+      <div class="stat-card"><div class="stat-num" style="font-size:18px">78kg</div><div class="stat-label">Weight</div></div>
+    </div>
+    <div class="card mb16">
+      <div class="h3 mb12">Fitness Goals</div>
+      <div class="row gap8 flex-wrap">
+        <span class="orange-tag">Muscle Gain</span>
+        <span class="badge badge-blue">4 days/week</span>
+        <span class="badge badge-green">45 min sessions</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="h3 mb4">Account Settings</div>
+      <div class="setting-row">
+        <div><div class="h3">Push Notifications</div><div class="muted" style="font-size:12px">Workout reminders</div></div>
+        <div class="toggle"><div class="toggle-thumb"></div></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="h3">Workout Reminders</div><div class="muted" style="font-size:12px">Daily at 7:00 AM</div></div>
+        <div class="toggle"><div class="toggle-thumb"></div></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="h3">Health App Sync</div><div class="muted" style="font-size:12px">Apple Health / Google Fit</div></div>
+        <div class="toggle off"><div class="toggle-thumb"></div></div>
+      </div>
+      <div class="setting-row" style="border-bottom:none">
+        <div><div class="h3">Dark Mode</div><div class="muted" style="font-size:12px">Always on</div></div>
+        <div class="toggle"><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+    <button class="btn-outline" style="width:100%;margin-top:12px;color:#FF3B30;border-color:#FF3B30">Sign Out</button>
+  </div>
+</div>
+
+<script>
+const equipData = {
+  lat: { title:'Lat Pulldown', emoji:'🏋️', muscle:'Upper Back', diff:'Beginner · 2/5', muscles:['Lats','Rhomboids','Biceps','Core'], steps:'1. Sit, adjust thigh pad snugly\n2. Grip bar wider than shoulders\n3. Pull bar to upper chest, elbows down\n4. Squeeze lats at bottom for 1 sec\n5. Slowly extend arms to start', safety:'• Keep back slightly arched, not rounded\n• Control the weight — no jerking\n• Don\'t pull behind the neck' },
+  treadmill: { title:'Treadmill', emoji:'🏃', muscle:'Full Body Cardio', diff:'Beginner · 1/5', muscles:['Quads','Calves','Glutes','Lungs'], steps:'1. Step on with belt stopped\n2. Hold rails, start at slow pace\n3. Gradually increase speed\n4. Maintain upright posture\n5. Cool down last 5 min', safety:'• Always use safety clip\n• Don\'t jump off moving belt\n• Stay hydrated' },
+  bench: { title:'Bench Press', emoji:'💪', muscle:'Chest · Triceps', diff:'Intermediate · 3/5', muscles:['Pectorals','Triceps','Front Delts'], steps:'1. Lie flat, feet on floor\n2. Grip bar shoulder-width+\n3. Lower bar to chest slowly\n4. Press up explosively\n5. Lock out at top, repeat', safety:'• Always use a spotter\n• Don\'t bounce bar off chest\n• Keep wrists straight' }
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const s = document.getElementById('screen-' + tab);
+  if (s) s.classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`)?.classList.add('active');
+  document.getElementById('equip-detail').style.display = 'none';
+}
+
+function showEquipDetail(key) {
+  const d = equipData[key];
+  if (!d) return;
+  document.getElementById('equip-title').textContent = d.title;
+  document.getElementById('equip-emoji').textContent = d.emoji;
+  document.getElementById('equip-muscle').textContent = d.muscle;
+  document.getElementById('equip-diff').textContent = d.diff;
+  document.getElementById('equip-muscles').innerHTML = d.muscles.map(m=>`<span class="orange-tag" style="font-size:11px;margin-bottom:4px">${m}</span>`).join(' ');
+  document.getElementById('equip-steps').innerHTML = d.steps.replace(/\n/g,'<br>');
+  document.getElementById('equip-safety').innerHTML = d.safety.replace(/\n/g,'<br>');
+  document.getElementById('equip-detail').style.display = 'block';
+  document.getElementById('equip-detail').scrollTop = 0;
+}
+
+function closeEquipDetail() {
+  document.getElementById('equip-detail').style.display = 'none';
+}
+
+function simulateScan() {
+  const loading = document.getElementById('scan-loading');
+  const result = document.getElementById('scan-result');
+  loading.style.display = 'block';
+  result.style.display = 'none';
+  setTimeout(() => { loading.style.display = 'none'; result.style.display = 'block'; }, 2000);
+}
+
+const muscleData = {
+  chest: { name:'Chest (Pectorals)', emoji:'💪', tag:'Primary Push Muscle', fn:'The pectoralis major and minor control horizontal adduction and flexion of the arm. Key for all pushing movements.', exercises:'• Bench Press (flat, incline, decline)\n• Cable Fly / Pec Deck Machine\n• Push-Up variations\n• Dips (chest-focused)', recovery:'48–72h rest between heavy sessions. Foam roll pecs and stretch doorways.' },
+  back: { name:'Back (Lats & Rhomboids)', emoji:'🦅', tag:'Primary Pull Muscle', fn:'The latissimus dorsi is the largest back muscle, responsible for arm adduction, extension, and internal rotation.', exercises:'• Lat Pulldown\n• Barbell & Dumbbell Rows\n• Pull-Ups / Chin-Ups\n• Cable Row', recovery:'48–72h between heavy back days. Cat-cow stretches and foam rolling thoracic spine.' },
+  shoulders: { name:'Shoulders (Deltoids)', emoji:'🦾', tag:'Three-Head Muscle', fn:'The deltoid has anterior, medial, and posterior heads controlling arm flexion, abduction, and extension respectively.', exercises:'• Overhead Press (barbell/dumbbell)\n• Lateral Raises\n• Rear Delt Fly\n• Arnold Press', recovery:'48h minimum. Shoulder mobility work and band pull-aparts daily.' },
+  biceps: { name:'Biceps Brachii', emoji:'💪', tag:'Primary Arm Flexor', fn:'The biceps brachii performs elbow flexion and forearm supination. Short and long heads each contribute to the peak.', exercises:'• Barbell Curl\n• Dumbbell Alternating Curls\n• Hammer Curls\n• Preacher Curl Machine', recovery:'24–48h. Stretch biceps by extending arm behind body, palm up.' },
+  triceps: { name:'Triceps Brachii', emoji:'💪', tag:'Arm Extension Muscle', fn:'The triceps make up 2/3 of your upper arm. Three heads extend the elbow and assist in shoulder extension.', exercises:'• Skull Crushers\n• Tricep Pushdown (cable)\n• Close-Grip Bench Press\n• Overhead Tricep Extension', recovery:'48h. Overhead tricep stretch and foam roll near elbow tendon.' },
+  abs: { name:'Core (Abdominals)', emoji:'🔥', tag:'Core Stability', fn:'Rectus abdominis, obliques, and transverse abdominis stabilize the spine, enable trunk flexion and rotation.', exercises:'• Crunches / Leg Raises\n• Plank variations\n• Cable Woodchops\n• Ab Wheel Rollout', recovery:'Can train abs 3–4× per week. Focus on full range of motion.' },
+  glutes: { name:'Glutes (Gluteus Maximus)', emoji:'⚡', tag:'Largest Body Muscle', fn:'The glutes are the most powerful muscles in the body, responsible for hip extension, external rotation, and stabilization.', exercises:'• Barbell Hip Thrust\n• Romanian Deadlift\n• Bulgarian Split Squat\n• Glute Kickback Machine', recovery:'48–72h. Pigeon stretch and figure-4 for hip flexor balance.' },
+  quads: { name:'Quadriceps Femoris', emoji:'🦵', tag:'Knee Extension', fn:'Four muscles (rectus femoris, vastus lateralis, medialis, intermedius) that extend the knee and flex the hip.', exercises:'• Squat variations\n• Leg Press\n• Leg Extension Machine\n• Hack Squat', recovery:'72h after heavy quad sessions. Quad stretch and foam rolling IT band.' },
+  hamstrings: { name:'Hamstrings', emoji:'🦿', tag:'Hip Hinge Muscle', fn:'Biceps femoris, semitendinosus, and semimembranosus flex the knee and extend the hip — essential for athletic movements.', exercises:'• Romanian Deadlift\n• Leg Curl Machine\n• Nordic Curls\n• Good Mornings', recovery:'72h. Standing hamstring stretch and foam rolling posterior chain.' }
+};
+
+function selectMuscle(key) {
+  document.querySelectorAll('.muscle-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const d = muscleData[key];
+  document.getElementById('m-name').textContent = d.name;
+  document.getElementById('m-tag').textContent = d.tag;
+  document.getElementById('m-function').textContent = d.fn;
+  document.getElementById('m-exercises').innerHTML = d.exercises.replace(/\n/g,'<br>');
+  document.getElementById('m-recovery').textContent = d.recovery;
+  document.querySelector('.muscle-info .row span:first-child') && null;
+}
+
+const aiResponses = {
+  'Best exercises for weight loss?': 'For fat loss, prioritize compound movements that burn max calories: 🏃 HIIT (sprint/rest intervals), 🏋️ Compound lifts (squats, deadlifts, rows), ⚡ Circuit training with minimal rest. Aim for 300–500 calorie deficit/day with cardio 3–4× per week.',
+  'How much protein should I eat?': 'For muscle preservation and growth during training, aim for **1.6–2.2g of protein per kg of bodyweight**. At 78kg, that\'s 125–172g daily. Space it across 4–5 meals and prioritize chicken, eggs, fish, Greek yogurt, and whey protein. 💪',
+  'Fix my squat form': 'Common squat fixes: ✅ Keep chest tall (don\'t cave forward), ✅ Push knees out over toes, ✅ Depth: hip crease below parallel, ✅ Weight in mid-foot/heels, ✅ Take a breath before descent (bracing). Film from the side to self-check!',
+  'Best pre-workout meal?': '🍌 For a session in 60–90 min: banana + rice cakes + small protein shake. For 2–3 hours out: oatmeal + eggs + fruit. Avoid high fat/fiber right before training — they slow digestion. Caffeine 30–45 min prior can boost performance by 10–15%. ☕'
+};
+
+function sendAIMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const container = document.getElementById('ai-messages');
+  container.innerHTML += `<div style="text-align:right;margin-bottom:8px"><div class="chat-label" style="text-align:right">You</div><div class="chat-bubble chat-user" style="display:inline-block">${msg}</div></div>`;
+  input.value = '';
+  setTimeout(() => {
+    const reply = aiResponses[msg] || 'Great question! Based on your fitness profile and goals, I recommend focusing on progressive overload, adequate protein intake, and consistent sleep. Would you like a more specific plan for this topic?';
+    container.innerHTML += `<div><div class="chat-label">AI Coach</div><div class="chat-bubble chat-ai">${reply}</div></div>`;
+    container.scrollTop = container.scrollHeight;
+  }, 800);
+  container.scrollTop = container.scrollHeight;
+}
+
+function quickAsk(q) {
+  document.getElementById('chat-input').value = q;
+  sendAIMessage();
+}
+
+function generatePlan() {
+  const btn = event.target;
+  btn.textContent = '✨ Generating your plan...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✅ Plan Generated!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-sparkles"></i> Regenerate Plan'; btn.disabled = false; }, 1500);
+  }, 1500);
+}
+</script>
